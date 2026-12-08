@@ -1,11 +1,1150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Arx Vitrea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;600&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+    rel="stylesheet">
+  <link rel="shortcut icon" href="ceu (1).png" type="image/x-icon">
+
+  <style>
+    /* VOICE occasion, hushed and intimate: a poet's private archive
+   IDEA a stained-glass window at night (the moon-and-waves vitral), each text a pane of glass
+   PICTURE a full-width banner: the animated crescent moon over blue mist (banner.gif)
+   COLOUR abyssal navy #01162b ground, cold current #00385a panes, arctic mist #6a90b4, snow veil #d2dbeb ink, a thread of iris gold
+   TYPE Cormorant Garamond for titles and verses + Karla for the controls
+   LAYOUT banner then tabs; laptop: list of texts left, reading pane right; phone: list, then the poem alone */
+
+
+    :root {
+      color-scheme: dark;
+      --bg: #01162b;
+      --pane: #05223d;
+      --pane2: #0a2c4d;
+      --line: rgba(210, 219, 235, .14);
+      --ink: #d2dbeb;
+      --mute: #94a2bf;
+      --mist: #6a90b4;
+      --cur: #00385a;
+      --gold: #d6b46a;
+      --lead: #020b16
+    }
+
+    :root[data-theme=light] {
+      color-scheme: dark
+    }
+
+    :root[data-theme=dark] {
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    html,
+    body {
+      margin: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 Karla, system-ui, sans-serif;
+      overflow-x: clip
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    .serif {
+      font-family: "Cormorant Garamond", Georgia, serif
+    }
+
+    .glass {
+      position: relative;
+      height: clamp(190px, 26vw, 270px);
+      overflow: hidden;
+      background: #01162b
+    }
+
+    .glass img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 40%
+    }
+
+    .glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(1, 22, 43, .75), rgba(1, 22, 43, .25) 55%, rgba(1, 22, 43, 0));
+      pointer-events: none
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 40px;
+      background: linear-gradient(0deg, var(--bg), rgba(1, 22, 43, 0));
+      z-index: 1;
+      pointer-events: none
+    }
+
+    .brand {
+      z-index: 2;
+      text-shadow: 0 2px 14px rgba(1, 10, 20, .8);
+      position: absolute;
+      left: max(5vw, 16px);
+      top: clamp(22px, 4vw, 44px);
+      max-width: min(560px, 62%)
+    }
+
+    .brand h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(36px, 5.4vw, 56px);
+      line-height: 1.02;
+      letter-spacing: -.02em;
+      margin: 0;
+      text-wrap: balance
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--ink);
+      opacity: .82
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px max(5vw, 16px);
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 5
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px
+    }
+
+    .tab {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--mute);
+      font-weight: 600
+    }
+
+    .tab[aria-selected=true] {
+      color: var(--ink);
+      border-color: var(--gold)
+    }
+
+    .btn {
+      background: var(--pane2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .btn:hover {
+      border-color: var(--mist)
+    }
+
+    #count {
+      font-family: Playfair Display;
+    }
+
+    .btn.main {
+      background: var(--ink);
+      color: #01162b;
+      border-color: var(--ink);
+      font-weight: 600
+    }
+
+    .btn.ghost {
+      background: none
+    }
+
+    .btn.danger:hover {
+      border-color: #e08a9a;
+      color: #f2b8c2
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px max(5vw, 16px) 60px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start
+    }
+
+    aside {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 100px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .search {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--pane)
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .chip[aria-pressed=true] {
+      background: var(--cur);
+      color: var(--ink);
+      border-color: var(--mist)
+    }
+
+    .sortrow {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+      color: var(--mute)
+    }
+
+    .sortrow select {
+      background: var(--pane);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 15px
+    }
+
+    .list {
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1
+    }
+
+    .grp {
+      margin: 14px 0 6px;
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: 600
+    }
+
+    .item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: 10px 12px;
+      cursor: pointer;
+      border-radius: 0 8px 8px 0
+    }
+
+    .item:hover {
+      background: var(--pane)
+    }
+
+    .item[aria-current=true] {
+      background: var(--pane2);
+      border-left-color: var(--gold)
+    }
+
+    .item b {
+      display: block;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.15
+    }
+
+    .item span {
+      display: block;
+      font-size: 14px;
+      color: var(--mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .empty {
+      color: var(--mute);
+      padding: 20px 4px
+    }
+
+    .reader {
+      background: linear-gradient(180deg, var(--pane), rgba(5, 34, 61, .35));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: clamp(20px, 4vw, 48px);
+      min-height: 60vh
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px
+    }
+
+    .tag {
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(106, 144, 180, .18);
+      color: var(--ink)
+    }
+
+    .tag.g {
+      background: rgba(214, 180, 106, .16);
+      color: #ecd9a8
+    }
+
+    .reader h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+      margin: 0 0 6px;
+      text-wrap: balance
+    }
+
+    .sub {
+      color: var(--mute);
+      font-style: italic;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 20px;
+      margin: 0 0 18px
+    }
+
+    .verse {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      max-width: 36em;
+      margin: 22px 0;
+      font-size: var(--fs, 21px)
+    }
+
+    .acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line)
+    }
+
+    .stats {
+      font-size: 14px;
+      color: var(--mute);
+      margin-top: 10px
+    }
+
+    details.notes {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: rgba(1, 22, 43, .4)
+    }
+
+    details.notes summary {
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 28px
+    }
+
+    details.notes div {
+      white-space: pre-wrap;
+      margin-top: 10px;
+      color: var(--ink)
+    }
+
+    .trilha {
+      margin-top: 18px;
+      font-size: 15px;
+      color: var(--mute)
+    }
+
+    .trilha button {
+      background: none;
+      border: 0;
+      color: var(--gold);
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+      font-size: 15px
+    }
+
+    .back {
+      display: none
+    }
+
+    .pls {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: 18px
+    }
+
+    .pl {
+      background: var(--pane);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .pl h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 28px;
+      margin: 0;
+      line-height: 1.1
+    }
+
+    .pl label {
+      font-size: 14px;
+      color: var(--mute);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .pl select {
+      background: var(--pane2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 15px;
+      max-width: 100%
+    }
+
+    .pl ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: t
+    }
+
+    .pl li {
+      counter-increment: t;
+      display: grid;
+      grid-template-columns: 2em minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .pl li::before {
+      content: counter(t);
+      color: var(--gold);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 20px
+    }
+
+    .pl li small {
+      display: block;
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .pl a {
+      color: var(--mist);
+      font-size: 14px;
+      white-space: nowrap
+    }
+
+    .x {
+      background: none;
+      border: 0;
+      color: var(--mute);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 18px
+    }
+
+    .x:hover {
+      color: var(--ink);
+      background: var(--pane2)
+    }
+
+    .addt {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 6px
+    }
+
+    .addt input,
+    .newpl input {
+      background: var(--pane2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 16px
+    }
+
+    .newpl {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px
+    }
+
+    .newpl input {
+      flex: 1 1 220px
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 10, 20, .72);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      z-index: 20;
+      overflow-y: auto;
+      padding: 4vh 16px
+    }
+
+    .ov.on {
+      display: flex
+    }
+
+    .dlg {
+      background: var(--pane);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      width: min(760px, 100%);
+      padding: clamp(18px, 3vw, 32px);
+      display: grid;
+      gap: 14px
+    }
+
+    .dlg h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px;
+      margin: 0
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px
+    }
+
+    .f {
+      display: grid;
+      gap: 5px;
+      font-size: 14px;
+      color: var(--mute)
+    }
+
+    .f input,
+    .f select,
+    .f textarea {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--ink)
+    }
+
+    .f textarea.v {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 20px;
+      line-height: 1.5;
+      min-height: 320px;
+      resize: vertical
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(140%);
+      background: var(--ink);
+      color: #01162b;
+      border-radius: 12px;
+      padding: 10px 12px 10px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transition: transform .25s, visibility .25s;
+      visibility: hidden;
+      z-index: 30;
+      max-width: calc(100% - 32px)
+    }
+
+    .toast.on {
+      transform: translateX(-50%) translateY(0);
+      visibility: visible
+    }
+
+    .toast button {
+      background: #01162b;
+      color: var(--ink);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      min-height: 36px
+    }
+
+    .note {
+      font-size: 14px;
+      color: var(--mute);
+      margin: 0 0 14px
+    }
+
+    .hide {
+      display: none !important
+    }
+
+    @media(max-width:760px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      aside {
+        position: static;
+        max-height: none
+      }
+
+      .list {
+        overflow: visible
+      }
+
+      body.reading aside {
+        display: none
+      }
+
+      body:not(.reading) .reader {
+        display: none
+      }
+
+      .back {
+        display: inline-flex;
+        margin-bottom: 14px
+      }
+
+      .row {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .addt {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .toast {
+        transition: none
+      }
+    }
+  </style>
 </head>
+
 <body>
-    <h1>Hello, World!</h1>
+  <header class="glass">
+    <img src="banner.gif" alt="" width="500" height="230" decoding="async">
+    <div class="brand">
+      <h1>Arx Vitrea</h1>
+      <p id="count">Acervo de poemas e sonetos</p>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-poemas" aria-selected="true">Textos</button>
+      <button class="tab" role="tab" id="tab-playlists" aria-selected="false">Playlists</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="exp">Exportar backup</button><label
+        class="btn ghost" for="imp">Importar backup</label><input type="file" id="imp" accept="application/json,.json"
+        class="hide"><button class="btn main" id="novo">+ Novo texto</button></div>
+  </div>
+
+  <main class="wrap">
+    <p class="note hide" id="aviso"></p>
+
+    <section id="v-poemas" class="grid">
+      <aside>
+        <input class="search" id="q" type="search" placeholder="Buscar por título ou verso" aria-label="Buscar">
+        <div class="chips" id="chips"></div>
+        <div class="sortrow"><label for="ordem">Ordenar</label>
+          <select id="ordem">
+            <option value="colecao">por coleção</option>
+            <option value="recentes">editados por último</option>
+            <option value="az">de A a Z</option>
+          </select>
+        </div>
+        <div class="list" id="list">
+          <p class="empty">Abrindo o acervo…</p>
+        </div>
+      </aside>
+      <article class="reader" id="reader"></article>
+    </section>
+
+    <section id="v-playlists" class="hide">
+      <form class="newpl" id="newpl">
+        <input id="plnome" placeholder="Nome da nova playlist" aria-label="Nome da nova playlist">
+        <button class="btn main" type="submit">Criar playlist</button>
+      </form>
+      <div class="pls" id="pls"></div>
+    </section>
+  </main>
+
+  <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+    <form class="dlg" id="form">
+      <h3 id="dlgt">Novo texto</h3>
+      <label class="f">Título<input id="f-titulo" required></label>
+      <div class="row">
+        <label class="f">Forma<select id="f-tipo"></select></label>
+        <label class="f">Coleção<input id="f-colecao" list="cols"></label>
+        <label class="f">Ano<input id="f-ano" inputmode="numeric"></label>
+      </div>
+      <datalist id="cols"></datalist>
+      <label class="f">Subtítulo ou epígrafe<input id="f-sub"></label>
+      <label class="f">Texto<textarea id="f-texto" class="v"></textarea></label>
+      <div class="stats" id="f-stats"></div>
+      <label class="f">Notas, ideias, rascunhos ao redor<textarea id="f-notas" rows="4"></textarea></label>
+      <div class="acts">
+        <button class="btn main" type="submit">Guardar</button>
+        <button class="btn ghost" type="button" id="cancel">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn" class="hide">Desfazer</button>
+  </div>
+
+  <script>
+    {
+      const SEED = {
+        poemas: [
+          {
+            id: "castelo", titulo: "Castelo de Vidro", sub: "Intensamente vazia.", tipo: "poema", colecao: "Rascunhos", ano: "", fav: true, atual: 7, notas: "", texto: `Mentiras, mentiras
+Peças afiadas e brilhantes
+Mentiras bonitas, mentiras polidas.
+Maldições que conseguiram atravessar gerações
+
+Gritos, gritos que ecoam nas
+entranhas da minha alma.
+Desalmada, a revelada se encaixa e desencaixa
+Sangue, gotas, pintos, cortes profundos.
+
+Perfeição vinda da imensidão
+Que imensidão? Nao seria escuridão?
+Droga, vocabulário xulo para
+cuspir toda a podridão.`},
+          {
+            id: "carta-morte", titulo: "Carta para ela: querida, morte.", sub: "", tipo: "carta", colecao: "Rascunhos", ano: "", fav: false, atual: 6, notas: "", texto: `Eu tentei frear o tempo
+Parar o imparavel, todo o tempo
+O ar assobia mais devagar
+Batalho com o precipício que me seduz devagar
+
+Início, meio e fim, deveriam
+ser escritos sem mim.
+Poeta da paixão, vítima da imensidão
+Resta agora, a nostalgia
+Resta agora, vingança da ilusão
+
+Qual é o peso do ar?
+Qual é o peso da dor?
+Como o desconhecido soa aos olhos puros?
+Desdém, afinal, que mal tem?
+
+Qual é o peso da imersão?
+Qual é o peso da submissão?
+O quarto branco, permanece observação
+E eu, nas minhas alucinações `},
+          {
+            id: "escuridao", titulo: "Escuridão", sub: "", tipo: "poema", colecao: "Poemas 2024 · editados", ano: "2024", fav: false, atual: 5, notas: "", texto: `Por que!?
+Por que céus!?
+Não sei se importa, mas vou dizer!
+Sinto falta da inocência...
+Sinto uma imensa falta daqueles olhos
+Os quais me mostravam a beleza do mundo
+Sinto falta da cortina que escondia o mal
+Escondia a perversidade desse cruel mundo
+
+Agora sinto nojo
+Sinto um imenso nojo do que me tornei
+Do que você me tornou!
+Maldita escuridão!
+
+Olho no espelho e vejo olhos caídos
+Olhos derrubados pela dor
+Olhos que brilhavam pelo vislumbre
+Agora, brilham por lágrimas malditas
+
+Maldita é você!
+Escuridão
+
+Névoa que levou a inocência da minha vida
+"Minha" vida....a qual a escuridão corrompeu
+Névoa que me corrompeu...
+Maldita!
+Maldita!
+Maldita!
+Maldita...!
+Por que!?
+Por favor....
+Eu imploro!
+Me devolva o olhar inocente
+Olhar inocente, o qual me protegia
+
+Que gosto amargo!
+Céus...por que!?
+Que gosto truculento!
+
+Maldita escuridão!
+Maldito névoa!
+Bela inocência....`},
+          {
+            id: "ela", titulo: "“Ela”?", sub: "Sem título", tipo: "prosa", colecao: "Poemas 2024 · editados", ano: "2024", fav: false, atual: 4, notas: "", texto: `Ela correu do monstro, coitada!
+Ela achou que suas pequenas pernas poderia correr o bastante para fugir do monstro. Mas não podia! De maneira nenhuma.
+Ela era fraca e frágil demais, já o monstro, era tenebroso como seus pesadelos, era forte e incontrolável.
+Então ele foi correndo cada vez mais, estava prestes a alcançar a menininha, salivando.
+A pobre menina até conseguiu um minuto de paz, o monstro parecia haver ter sumido, apenas parecia.
+E de repente um barulho muito alto assustou a menininha, um trovão acompanhado de um raio tingindo o céu escurecido.
+E ela até pensou em voltar para dentro de casa, mas o monstro podia estar lá, mas também podia estar perto dela, ou ao seu derredor.
+E ela estava errada. Ele estava dentro dela. Ela era o monstro.
+Era tão louca que estava pedida entre as atmosferas. Ela era o monstro. Enlouquecendo cada vez mais naquele lugar. Confusa, seus sentimentos confusos não sabia se sentiam a dor da agonia de ser perseguida por um monstro, ou ser o monstro, com todos os neurônios fervilhando e com o coração a flor da pele, cega.
+
+Ela ainda está aqui.
+A menina se escondia atrás do guarda-roupa, com sua boneca de pano rasgada, ela havia criado um ritual. Para não se entregar a ela, a pequena menina sempre fazia o que tirava ela da realidade. Já estava louca, apenas sapateando no precipício. Havia somente um pequeno detalhe, o precipício era vasto e era em si mesma.`},
+          {
+            id: "como-elas", titulo: "“Como elas.....”", sub: "", tipo: "poema", colecao: "Poemas 2024 · editados", ano: "2024", fav: false, atual: 3, notas: "", texto: `Senhor, por que eu não sou como elas...!?
+Por que eu não me sinto como elas parecem se sentir?
+Por que parece que tal beleza me escapou?
+Por que todas são e eu não?
+Por que eu não consigo ser como elas?
+
+Por que parece que algo em mim é diferente? Diferente de um jeito ruim? Por que esse sentimento me mostra que algo falta em mim?
+
+O que eu preciso fazer para ser como elas??
+
+Estou sendo egoísta?
+Seria egoísmo pedir para o senhor me mudar? Mudar tudo que me dói, mudar tudo que me corrói.....que me destrói ao ver meu reflexo no espelho.
+
+Tudo que me destrói ao ver meu reflexo nelas.....
+Seria?
+Eu nunca vou ser como elas
+Nem perto de ser`},
+          {
+            id: "amando", titulo: "Amando não intensamente", sub: "Título possível", tipo: "esboco", colecao: "Amando não intensamente", ano: "2024", fav: false, atual: 2, notas: `Resumo da ópera:
+País incrivelmente atenciosos, porém com uma única rachadura/ ruptura
+
+Objetivo: Duas pessoas. A profundeza colidindo com o raso, causado por algum trauma, enquanto a profundeza era inocente.`, texto: `Depois de um longo banho, longos e perturbadores pensamentos, ela se forçou a olhar para ele, afinal ele era quem ela havia almejado por muito tempo, o amor não podia se esvair assim tão rápido, levando tantas memórias inesquecíveis. Esse era seu maior pensamento dentre todos.
+Sem coragem de olhar para ele depois da maior discussão da relação, ela deixou as lágrimas presas escaparem como um sopro no silêncio.
+Eles apenas se olharam, por um longo tempo, buscando toda aquela essência do início, era sempre o início que deixava mais saudade. Nostalgia.
+Ele queria limpar os pulsos dela, queria beija-lá, acariciar seus cachos e fazer ela ser completamente dele novamente, como sempre devia ser.
+Já ela estava perdida, os pulsos nem ardiam, mas talvez a alma estava clamando por calmaria, tudo estava tão nublado e confuso.`},
+          {
+            id: "talvez", titulo: "Talvez.", sub: "", tipo: "poema", colecao: "Amando não intensamente", ano: "2024", fav: false, atual: 1, notas: "", texto: `Talvez em uma realidade paralela teríamos dado certo…
+O seu sorriso
+Mas o jeito que você está me envolvendo é um problema.
+É perturbador a forma que cada parte sua envolveu cada parte de mim.
+Assustador
+Eu esperei por você.
+Eu esperei para te ter.
+Esperei por nossos momentos.
+Esperei para ter seu sorriso.
+Almejei cada parte de você, completamente para mim. Da forma mais egoísta possível eu te quis.
+
+Eu preciso de você, eu preciso de nós, eu preciso de cada parte sua, isso não é um exagero ou uma afirmação, é uma condenação. Toda vez que eu te vejo, eu sinto minha alma descolar do meu corpo, meus batimentos vão tão longe. Eu sinto que posso alcançar o céu com você, e sem você, sinto que posso arder na escuridão. Eu. Te. Amo.
+
+
+Eu preciso de tudo. Preços de nós. Você é maluca, uma diaba, e eu sou calmo, eu preciso que meus dias sejam loucos assim quando eu tô com você, e você precisa de mais calmaria.`}
+        ],
+        playlists: [
+          { id: "songs", nome: "Songs", poema: "castelo", ordem: 1, faixas: [{ t: "Blue", a: "Billie Eilish" }, { t: "Copycat", a: "Billie Eilish" }, { t: "City", a: "Kristen Marie" }, { t: "Só os loucos sabem", a: "CBJR" }, { t: "A morte do autotune", a: "Matuê" }, { t: "Panic Room", a: "" }, { t: "idontwannabeyouanymore", a: "Billie Eilish" }] },
+          { id: "euphoria", nome: "Euphoria playlist", poema: "carta-morte", ordem: 2, faixas: [{ t: "Poison Tree", a: "" }, { t: "I'm still here", a: "DJ Gummy Bear" }, { t: "Angel", a: "Massive Attack" }, { t: "Trauma", a: "Doja Cat" }] }
+        ]
+      };
+
+      const TIPOS = { poema: "Poema", soneto: "Soneto", prosa: "Prosa poética", carta: "Carta", esboco: "Esboço de história" };
+      const FILTROS = [["todos", "Todos"], ["poema", "Poemas"], ["soneto", "Sonetos"], ["prosa", "Prosa"], ["carta", "Cartas"], ["esboco", "Esboços"], ["fav", "Favoritos"]];
+      const $ = s => document.getElementById(s);
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
+
+      const S = { poemas: [], playlists: [], sel: LS.get("cv-sel", null), q: "", tipo: "todos", ordem: LS.get("cv-ordem", "colecao"), view: "poemas", mode: "loading", fs: LS.get("cv-fs", 21), edit: null, ready: false };
+      let db = null;
+
+      /* ---------- helpers ---------- */
+      function estrutura(t) {
+        const est = String(t || "").replace(/\s+$/, "").split(/\n\s*\n/).map(b => b.split("\n").filter(l => l.trim()).length).filter(n => n);
+        const versos = est.reduce((a, b) => a + b, 0), palavras = (String(t || "").match(/\S+/g) || []).length;
+        return { est, versos, palavras };
+      }
+      function statsTxt(t, tipo) {
+        const e = estrutura(t); let s = `${e.versos} ${e.versos == 1 ? "verso" : "versos"} em ${e.est.length} ${e.est.length == 1 ? "estrofe" : "estrofes"}, ${e.palavras} palavras`;
+        if (tipo == "soneto") {
+          const f = e.est.join("-");
+          s += f == "4-4-3-3" ? ". Forma de soneto italiano: dois quartetos e dois tercetos ✓" : f == "4-4-4-2" ? ". Forma de soneto inglês: três quartetos e um dístico ✓" : `. Um soneto tem 14 versos (4-4-3-3); aqui as estrofes estão em ${f || "0"}`;
+        }
+        return s;
+      }
+      function toast(msg, undo) {
+        $("tmsg").textContent = msg; const b = $("tbtn"); b.classList.toggle("hide", !undo); b.onclick = () => { undo && undo(); $("toast").classList.remove("on") };
+        $("toast").classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").classList.remove("on"), undo ? 7000 : 3200);
+      }
+      function aviso(t) { $("aviso").textContent = t || ""; $("aviso").classList.toggle("hide", !t) }
+
+      /* ---------- persistence ---------- */
+      async function salvar(col, obj) {
+        const { id, ...body } = obj;
+        if (S.mode == "db") {
+          try { await db.doc(col + "/" + id).set(body) } catch (e) {
+            if (e && e.code == "unavailable") { await new Promise(r => setTimeout(r, 600 + Math.random() * 800)); try { await db.doc(col + "/" + id).set(body); return true } catch (e2) { } }
+            toast(e && e.code == "invalid_argument" ? "Só a dona do acervo pode editar." : e && e.code == "quota_exceeded" ? "O acervo está cheio: apague algo antes." : "Não consegui guardar agora. Tente de novo."); return false
+          }
+        } else {
+          const arr = S[col]; const i = arr.findIndex(x => x.id == id); if (i >= 0) arr[i] = obj; else arr.push(obj); LS.set("cv-local", { poemas: S.poemas, playlists: S.playlists }); render();
+        }
+        return true;
+      }
+      async function apagar(col, id) {
+        if (S.mode == "db") { try { await db.doc(col + "/" + id).delete() } catch (e) { toast("Não consegui apagar agora."); return false } }
+        else { S[col] = S[col].filter(x => x.id != id); LS.set("cv-local", { poemas: S.poemas, playlists: S.playlists }); render() }
+        return true;
+      }
+      const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+      /* ---------- render: list ---------- */
+      function filtrados() {
+        const q = S.q.trim().toLowerCase();
+        let a = S.poemas.filter(p => (S.tipo == "todos" || (S.tipo == "fav" ? p.fav : p.tipo == S.tipo)) && (!q || (p.titulo + " " + (p.sub || "") + " " + p.texto + " " + (p.notas || "")).toLowerCase().includes(q)));
+        if (S.ordem == "az") a.sort((x, y) => x.titulo.replace(/\W/g, "").localeCompare(y.titulo.replace(/\W/g, ""), "pt"));
+        else a.sort((x, y) => (y.atual || 0) - (x.atual || 0));
+        return a;
+      }
+      function renderList() {
+        $("chips").innerHTML = FILTROS.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${S.tipo == k}">${l}</button>`).join("");
+        const a = filtrados();
+        if (S.mode == "loading" || (S.mode == "db" && !S.ready)) { $("list").innerHTML = `<p class="empty">Abrindo o acervo…</p>`; return }
+        if (!S.poemas.length) { $("list").innerHTML = `<p class="empty">O acervo está vazio. Comece por “Novo texto”.${S.mode == "db" ? ' <br><br><button class="btn" id="restaurar">Restaurar os textos iniciais</button>' : ''}</p>`; return }
+        if (!a.length) { $("list").innerHTML = `<p class="empty">Nenhum texto encontrado para essa busca.</p>`; return }
+        const item = p => `<button class="item" data-id="${esc(p.id)}" aria-current="${p.id == S.sel}"><b>${p.fav ? '<span style="color:var(--gold);display:inline">✦ </span>' : ""}${esc(p.titulo)}</b><span>${esc(TIPOS[p.tipo] || p.tipo)}${p.ano ? " de " + esc(p.ano) : ""} · ${esc((p.sub || p.texto || "").split("\n")[0])}</span></button>`;
+        if (S.ordem == "colecao") {
+          const g = {}; a.forEach(p => { (g[p.colecao || "Sem coleção"] ??= []).push(p) });
+          $("list").innerHTML = Object.keys(g).map(k => `<div class="grp">${esc(k)}</div>` + g[k].map(item).join("")).join("");
+        } else $("list").innerHTML = a.map(item).join("");
+      }
+
+      /* ---------- render: reader ---------- */
+      function renderReader() {
+        const r = $("reader");
+        if (S.mode == "loading" || (S.mode == "db" && !S.ready)) { r.innerHTML = `<p class="empty">Abrindo o acervo…</p>`; return }
+        const p = S.poemas.find(x => x.id == S.sel) || filtrados()[0];
+        if (!p) { r.innerHTML = `<p class="empty">Escolha um texto à esquerda, ou escreva um novo.</p>`; return }
+        S.sel = p.id;
+        const pl = S.playlists.filter(x => x.poema == p.id);
+        r.innerHTML = `<button class="btn ghost back" id="voltar">← Todos os textos</button>
+  <div class="tags"><span class="tag">${esc(TIPOS[p.tipo] || p.tipo)}</span>${p.colecao ? `<span class="tag">${esc(p.colecao)}</span>` : ""}${p.ano ? `<span class="tag">${esc(p.ano)}</span>` : ""}${p.fav ? `<span class="tag g">✦ Favorito</span>` : ""}</div>
+  <h2>${esc(p.titulo)}</h2>${p.sub ? `<p class="sub">${esc(p.sub)}</p>` : ""}
+  <div class="verse" style="--fs:${S.fs}px">${esc(p.texto)}</div>
+  ${p.notas ? `<details class="notes"><summary>Notas</summary><div>${esc(p.notas)}</div></details>` : ""}
+  ${pl.length ? `<p class="trilha">Trilha sonora: ${pl.map(x => `<button data-pl="${esc(x.id)}">${esc(x.nome)}</button>`).join(", ")}</p>` : ""}
+  <p class="stats">${esc(statsTxt(p.texto, p.tipo))}</p>
+  <div class="acts">
+    <button class="btn" data-a="editar">Editar</button>
+    <button class="btn" data-a="fav">${p.fav ? "✦ Tirar dos favoritos" : "✧ Favoritar"}</button>
+    <button class="btn" data-a="copiar">Copiar texto</button>
+    <button class="btn ghost" data-a="menor" aria-label="Diminuir letra">A−</button>
+    <button class="btn ghost" data-a="maior" aria-label="Aumentar letra">A+</button>
+    <button class="btn danger" data-a="apagar">Apagar</button>
+  </div>`;
+      }
+
+      /* ---------- render: playlists ---------- */
+      function renderPls() {
+        const ops = id => `<option value="">nenhum</option>` + S.poemas.map(p => `<option value="${esc(p.id)}" ${p.id == id ? "selected" : ""}>${esc(p.titulo)}</option>`).join("");
+        const a = [...S.playlists].sort((x, y) => (x.ordem || 0) - (y.ordem || 0));
+        $("pls").innerHTML = a.length ? a.map(pl => `<div class="pl" id="pl-${esc(pl.id)}" data-pl="${esc(pl.id)}">
+    <h3>${esc(pl.nome)}</h3>
+    <label>Trilha de <select data-k="poema">${ops(pl.poema)}</select></label>
+    <ol>${(pl.faixas || []).map((f, i) => `<li><div><b>${esc(f.t)}</b><small>${esc(f.a || "artista não anotado")}</small></div><a href="https://open.spotify.com/search/${encodeURIComponent((f.t + " " + (f.a || "")).trim())}" target="_blank" rel="noopener">Ouvir</a><button class="x" data-rm="${i}" aria-label="Tirar ${esc(f.t)}">×</button></li>`).join("") || '<p class="empty">Ainda sem músicas.</p>'}</ol>
+    <form class="addt"><input name="t" placeholder="Música" aria-label="Música" required><input name="a" placeholder="Artista" aria-label="Artista"><button class="btn" type="submit">Adicionar</button></form>
+    <div><button class="btn ghost danger" data-del="1">Apagar playlist</button></div>
+  </div>`).join("") : `<p class="empty">Nenhuma playlist ainda.</p>`;
+      }
+
+      function render() {
+        const n = S.poemas.length;
+        $("count").textContent = S.mode == "loading" ? "Acervo de poemas e sonetos" : `Acervo de poemas e sonetos, ${n} ${n == 1 ? "texto" : "textos"} guardados`;
+        $("ordem").value = S.ordem;
+        renderList(); renderReader(); renderPls();
+        $("cols").innerHTML = [...new Set(S.poemas.map(p => p.colecao).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join("");
+      }
+
+      /* ---------- editor ---------- */
+      $("f-tipo").innerHTML = Object.entries(TIPOS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+      function abrir(p) {
+        S.edit = p ? p.id : null;
+        $("dlgt").textContent = p ? "Editar texto" : "Novo texto";
+        $("f-titulo").value = p?.titulo || ""; $("f-tipo").value = p?.tipo || "poema"; $("f-colecao").value = p?.colecao || "";
+        $("f-ano").value = p?.ano || String(new Date().getFullYear()); $("f-sub").value = p?.sub || ""; $("f-texto").value = p?.texto || ""; $("f-notas").value = p?.notas || "";
+        if (!p) { const d = LS.get("cv-rascunho", null); if (d && d.texto) { Object.entries(d).forEach(([k, v]) => { const el = $("f-" + k); if (el) el.value = v }) } }
+        upStats(); $("ov").classList.add("on"); $("f-titulo").focus();
+      }
+      function fechar() { $("ov").classList.remove("on"); S.edit = null }
+      function upStats() { $("f-stats").textContent = statsTxt($("f-texto").value, $("f-tipo").value) }
+      ["f-texto", "f-tipo", "f-titulo", "f-notas", "f-sub", "f-colecao", "f-ano"].forEach(id => $(id).addEventListener("input", () => { upStats(); if (!S.edit) LS.set("cv-rascunho", { titulo: $("f-titulo").value, tipo: $("f-tipo").value, colecao: $("f-colecao").value, ano: $("f-ano").value, sub: $("f-sub").value, texto: $("f-texto").value, notas: $("f-notas").value }) }));
+      $("form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const old = S.poemas.find(x => x.id == S.edit);
+        const p = { id: S.edit || novoId("p"), titulo: $("f-titulo").value.trim() || "Sem título", tipo: $("f-tipo").value, colecao: $("f-colecao").value.trim(), ano: $("f-ano").value.trim(), sub: $("f-sub").value.trim(), texto: $("f-texto").value, notas: $("f-notas").value, fav: old ? !!old.fav : false, atual: Date.now() };
+        const isNew = !S.edit; fechar();
+        if (await salvar("poemas", p)) { S.sel = p.id; LS.set("cv-sel", p.id); if (isNew) LS.set("cv-rascunho", null); toast(isNew ? "Texto guardado no acervo." : "Alterações guardadas."); document.body.classList.add("reading"); render() }
+      });
+      $("cancel").onclick = fechar;
+      $("ov").addEventListener("click", e => { if (e.target.id == "ov") fechar() });
+      document.addEventListener("keydown", e => { if (e.key == "Escape" && $("ov").classList.contains("on")) fechar() });
+      $("novo").onclick = () => abrir(null);
+
+      /* ---------- events ---------- */
+      $("q").addEventListener("input", e => { S.q = e.target.value; renderList() });
+      $("ordem").addEventListener("change", e => { S.ordem = e.target.value; LS.set("cv-ordem", S.ordem); renderList() });
+      $("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { S.tipo = b.dataset.f; renderList() } });
+      $("list").addEventListener("click", async e => {
+        if (e.target.id == "restaurar") { for (const p of SEED.poemas) await salvar("poemas", p); for (const p of SEED.playlists) await salvar("playlists", p); return }
+        const b = e.target.closest("[data-id]"); if (!b) return;
+        S.sel = b.dataset.id; LS.set("cv-sel", S.sel); document.body.classList.add("reading"); renderList(); renderReader();
+        if (innerWidth <= 760) scrollTo({ top: $("v-poemas").offsetTop - 70 });
+      });
+      $("reader").addEventListener("click", async e => {
+        if (e.target.id == "voltar") { document.body.classList.remove("reading"); return }
+        const pl = e.target.closest("[data-pl]"); if (pl) { vista("playlists"); const c = $("pl-" + pl.dataset.pl); c && c.scrollIntoView({ block: "center" }); return }
+        const b = e.target.closest("[data-a]"); if (!b) return;
+        const p = S.poemas.find(x => x.id == S.sel); if (!p) return; const a = b.dataset.a;
+        if (a == "editar") abrir(p);
+        if (a == "fav") await salvar("poemas", { ...p, fav: !p.fav });
+        if (a == "copiar") { try { await navigator.clipboard.writeText(p.titulo + "\n\n" + (p.sub ? p.sub + "\n\n" : "") + p.texto); toast("Texto copiado.") } catch (err) { toast("Não consegui copiar daqui.") } }
+        if (a == "menor" || a == "maior") { S.fs = Math.max(16, Math.min(30, S.fs + (a == "maior" ? 2 : -2))); LS.set("cv-fs", S.fs); renderReader() }
+        if (a == "apagar") { const copia = { ...p }; if (await apagar("poemas", p.id)) { S.sel = null; document.body.classList.remove("reading"); toast(`“${p.titulo}” foi apagado.`, () => salvar("poemas", copia)) } }
+      });
+      function vista(v) { S.view = v; $("tab-poemas").setAttribute("aria-selected", v == "poemas"); $("tab-playlists").setAttribute("aria-selected", v == "playlists"); $("v-poemas").classList.toggle("hide", v != "poemas"); $("v-playlists").classList.toggle("hide", v != "playlists") }
+      $("tab-poemas").onclick = () => vista("poemas"); $("tab-playlists").onclick = () => vista("playlists");
+      $("newpl").addEventListener("submit", async e => { e.preventDefault(); const n = $("plnome").value.trim(); if (!n) return; if (await salvar("playlists", { id: novoId("pl"), nome: n, poema: "", ordem: Date.now(), faixas: [] })) { $("plnome").value = ""; toast("Playlist criada.") } });
+      $("pls").addEventListener("submit", async e => {
+        e.preventDefault(); const c = e.target.closest("[data-pl]"); const pl = S.playlists.find(x => x.id == c.dataset.pl); const f = e.target;
+        const t = f.t.value.trim(); if (!t) return; await salvar("playlists", { ...pl, faixas: [...(pl.faixas || []), { t, a: f.a.value.trim() }] });
+      });
+      $("pls").addEventListener("change", async e => { if (e.target.dataset.k != "poema") return; const c = e.target.closest("[data-pl]"); const pl = S.playlists.find(x => x.id == c.dataset.pl); await salvar("playlists", { ...pl, poema: e.target.value }) });
+      $("pls").addEventListener("click", async e => {
+        const c = e.target.closest("[data-pl]"); if (!c) return; const pl = S.playlists.find(x => x.id == c.dataset.pl); if (!pl) return;
+        if (e.target.dataset.rm != null) { const i = +e.target.dataset.rm; const fx = [...pl.faixas]; const [tir] = fx.splice(i, 1); await salvar("playlists", { ...pl, faixas: fx }); toast(`“${tir.t}” saiu da playlist.`, () => { const cur = S.playlists.find(x => x.id == pl.id) || pl; const v = [...(cur.faixas || [])]; v.splice(i, 0, tir); salvar("playlists", { ...cur, faixas: v }) }) }
+        if (e.target.dataset.del) { const copia = { ...pl }; if (await apagar("playlists", pl.id)) toast(`Playlist “${pl.nome}” apagada.`, () => salvar("playlists", copia)) }
+      });
+
+      /* ---------- backup ---------- */
+      $("exp").onclick = () => {
+        const d = new Date(), n = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const b = new Blob([JSON.stringify({ poemas: S.poemas, playlists: S.playlists }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `castelo-de-vidro-${n}.json`; document.body.appendChild(a); a.click(); a.remove(); toast("Backup exportado.")
+      };
+      $("imp").addEventListener("change", async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const d = JSON.parse(await f.text()); if (!Array.isArray(d.poemas)) throw 0; S.poemas = d.poemas; S.playlists = Array.isArray(d.playlists) ? d.playlists : [];
+          LS.set("cv-local", { poemas: S.poemas, playlists: S.playlists }); render(); toast(`Backup importado: ${S.poemas.length} textos.`)
+        } catch (err) { toast("Esse arquivo não parece um backup do acervo.") } e.target.value = ""
+      });
+
+      /* ---------- boot ---------- */
+      function local() {
+        S.mode = "local"; const d = LS.get("cv-local", null); S.poemas = d?.poemas || SEED.poemas.map(x => ({ ...x })); S.playlists = d?.playlists || SEED.playlists.map(x => ({ ...x }));
+        aviso("Seus textos ficam guardados neste navegador. Use “Exportar backup” de vez em quando para não perder nada."); render();
+      }
+      const snap = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+      async function boot() {
+        render();
+        let api = null;
+        try { api = window.claude ? await window.claude.use("db") : null } catch (e) { api = null }
+        if (!api) { local(); return }
+        db = api; S.mode = "db";
+        let ok = { p: false, l: false };
+        const timer = setTimeout(() => aviso("Ainda não consegui alcançar o acervo. Ele aparece aqui assim que a conexão responder."), 10000);
+        const done = (k, s) => { if (!s.metadata.fromCache) { ok[k] = true; if (ok.p && ok.l) { clearTimeout(timer); aviso("") } } };
+        db.collection("poemas").onSnapshot(s => { S.poemas = snap(s); if (!s.metadata.fromCache || s.size) S.ready = true; done("p", s); render() }, e => { clearTimeout(timer); S.ready = true; aviso("O acervo online não respondeu nesta visita."); render() });
+        db.collection("playlists").onSnapshot(s => { S.playlists = snap(s); done("l", s); renderPls(); renderReader() }, e => { });
+      }
+      boot();
+    }
+  </script>
 </body>
+
 </html>
